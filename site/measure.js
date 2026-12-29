@@ -8,10 +8,10 @@ export function rate(samples){
 }
 // Fit offset + sine + cosine to each axis at the commanded frequency.
 // Normal equations on the centered signals remove the static gravity vector.
-export function fit(samples,hz){
+export function fit(samples,hz,short=false){
   const fs=rate(samples),n=samples.length
   const fail=status=>({hz,fs,status,rms:null})
-  if(!fs||n<16||samples.at(-1)[0]-samples[0][0]<900)return fail('Missing samples')
+  if(!fs||n<(short?4:16)||samples.at(-1)[0]-samples[0][0]<(short?120:900))return fail('Missing samples')
   if(hz>fs*.44)return fail('Rate limited')
   let c=0,s=0,cc=0,ss=0,cs=0
   const axes=Array.from({length:3},()=>[0,0,0])
@@ -50,8 +50,8 @@ export function difference(a,b){
   return a?.status==='OK'&&b?.status==='OK'&&a.rms>0&&b.rms>0?20*Math.log10(a.rms/b.rms):null
 }
 export function csv(runs){
-  const rows=[['time','position','posture','tone_dBFS','frequency_Hz','samples_per_s','rms_m_s2','quiet_m_s2','status']]
-  for(const r of runs)for(const p of r.points)rows.push([new Date(r.date).toISOString(),r.place,r.posture,r.level,p.hz,p.fs,p.rms,p.floor,p.status])
+  const rows=[['time','position','posture','tone_dBFS','frequency_Hz','samples_per_s','rms_m_s2','quiet_m_s2','status','seat_delay_ms']]
+  for(const r of runs)for(const p of r.points)rows.push([new Date(r.date).toISOString(),r.place,r.posture,r.level,p.hz,p.fs,p.rms,p.floor,p.status,r.delayMs===null?'Unclear':r.delayMs])
   return rows.map(row=>row.join(',')).join('\r\n')
 }
 export function example(){

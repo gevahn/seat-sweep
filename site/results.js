@@ -1,3 +1,4 @@
+import {timing} from './latency.js'
 import {tones,difference,csv,example} from './measure.js'
 const $=id=>document.getElementById(id)
 const key='seat-sweep-v1'
@@ -61,6 +62,8 @@ function draw(lines){
 export function render(live){
   const a=live||runs.find(r=>r.id===$('target').value)
   const b=runs.find(r=>r.id===$('ref').value&&r!==a)
+  $('timing').textContent=timing(a)
+  $('timing').hidden=!timing(a)
   const good=a?.points.filter(p=>p.status==='OK')||[]
   const peak=good.reduce((m,p)=>!m||p.rms>m.rms?p:m,null)
   $('peak').textContent=peak?.hz??'—'

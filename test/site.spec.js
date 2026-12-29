@@ -54,3 +54,46 @@ test('log import, storage and delete',async({page})=>{
   await page.click('#remove')
   await expect(page.locator('#empty')).toBeVisible()
 })
+
+test('phone compensates for 750 ms playback delay and stores estimate',async({page})=>{
+  await page.clock.install()
+  await page.addInitScript(()=>{
+    const events=[]
+    window.AudioContext=class{
+      state='running'
+      currentTime=0
+      resume(){}
+      close(){return Promise.resolve()}
+      createGain(){return {connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){}}}}
+      createOscillator(){
+        return {frequency:{},connect(g){return g},start(t){
+          this.begin=performance.now()+t*1000+750
+          this.t=t
+        },stop(t){events.push([this.begin,(t-this.t)*1000,this.frequency.value])}}
+      }
+    }
+    window.Accelerometer=class{
+      start(){
+        this.timer=setInterval(()=>{
+          this.timestamp=performance.now()
+          this.x=this.y=this.z=0
+          for(const [begin,len,hz] of events){
+            const u=this.timestamp-begin
+            if(u>0&&u<len)this.x=Math.min(1,u/90,(len-u)/90)*Math.sin(2*Math.PI*u*hz/1000)
+          }
+          this.onreading()
+        },5)
+      }
+      stop(){clearInterval(this.timer)}
+    }
+  })
+  await page.goto('./')
+  await page.click('#go')
+  await page.clock.runFor(51000)
+  await expect(page.locator('#status')).toContainText('saved')
+  await page.reload()
+  await expect(page.locator('#timing')).toContainText('750 ms')
+  await expect(page.locator('#state')).toHaveText('15 / 15 usable')
+  const run=await page.evaluate(()=>JSON.parse(localStorage.getItem('seat-sweep-v1'))[0])
+  expect(run.points.every(p=>Math.abs(p.rms-Math.SQRT1_2)<.001)).toBeTruthy()
+})

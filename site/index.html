@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f6ef"><link rel="icon" href="mark.svg"><title>Seat Sweep · v1.0.0</title>
+<meta name="theme-color" content="#f5f6ef"><link rel="icon" href="mark.svg"><title>Seat Sweep · v1.1.0</title>
 <link rel="stylesheet" href="style.css"></head><body>
-<header><div class="wrap nav"><img src="mark.svg" width="36" alt=""><strong>Seat Sweep</strong><span class="tag">v1.0</span><div class="push"></div><a id="demo" href="?demo=1">Try demo</a><button class="light" id="how">Setup guide</button></div></header>
+<header><div class="wrap nav"><img src="mark.svg" width="36" alt=""><strong>Seat Sweep</strong><span class="tag">v1.1</span><div class="push"></div><a id="demo" href="?demo=1">Try demo</a><button class="light" id="how">Setup guide</button></div></header>
 <main class="wrap">
 <div id="banner" hidden></div>
 <div class="intro"><div><div class="eyebrow">TACTILE RESPONSE TEST</div><h1>How much reaches your seat?</h1>
@@ -16,7 +16,7 @@
 </svg></div>
 <div class="grid">
 <section class="panel setup">
-<div class="top"><h2>New sweep</h2><span class="tag">10–60 Hz · 38 s</span></div>
+<div class="top"><h2>New sweep</h2><span class="tag" id="length">10–60 Hz · 38 s</span></div>
 <form id="setup"><fieldset id="fields">
 <label>Device role<select id="mode"><option value="both">Play &amp; measure on this phone</option><option value="play">Play through receiver · pair phone</option><option value="import">Import accelerometer CSV</option></select></label>
 <div id="location">
@@ -34,7 +34,7 @@
 </section>
 <section class="panel chart"><div class="top"><h2>Seat response</h2><span id="state">Ready</span></div>
 <div class="numbers"><div><label>Sensor rate</label><strong id="rate">—</strong><small>samples/s</small></div><div><label>Peak response</label><strong id="peak">—</strong><small>Hz</small></div><div><label>Peak vibration</label><strong id="g">—</strong><small>m/s² RMS</small></div></div>
-<div id="legend"></div>
+<div id="timing" class="tag" hidden></div><div id="legend"></div>
 <div id="plot"></div>
 <p id="notice"></p>
 </section>
@@ -51,6 +51,7 @@
 <p>Use the same receiver mode and volume throughout. Tones are stereo. Your receiver must redirect main-channel bass to the shaker output. To isolate the shakers, turn the acoustic sub off for every run. Start at low gain. Stop at any rattle, strain or discomfort. Never raise volume just because you cannot hear a low tone.</p>
 <h3>2. Secure the phone</h3><p>Keep it flat against each surface with no wobble. Keep the phone, shaker and wiring clear of moving parts. Do not move the recliner during a sweep. Keep the loading and posture consistent. Leave this page visible and the phone untouched.</p>
 <h3>3. Compare transfer</h3><p>Record the plate first, then the frame and cushion. Compare the same frequency across runs. A change of −6 dB means roughly half the measured acceleration. The phone measures its own motion, so mounting, cushion softness, sensor filtering and other vibrations affect results.</p>
+<h3>Automatic delay measurement</h3><p>In phone playback mode, three short pulses measure the delay from scheduled audio to movement at the phone. This includes Bluetooth, the receiver, shaker, seat and sensor. A clear match shifts the measurement windows by up to one second. If the pulses are unclear, the original timing stays in use. Check the audio route and phone contact before repeating.</p>
 <h3>Sensor limits</h3><p>15 stepped tones play for 2.2 seconds each with short gaps. A three-axis fit measures each driven frequency. We exclude tones above 44% of the observed sample rate and flag readings near the quiet baseline. A 60 samples/s phone can measure through 25 Hz. This is a relative test and cannot certify hardware performance.</p>
 <p>For a higher-rate sensor log, start playback on a second device and record acceleration including gravity at 150 samples/s or faster. Start recording when the player countdown shows 5 seconds. End after playback. Import a CSV with time in seconds and X, Y, Z acceleration in m/s². Adjust the first tone time if needed.</p>
 <p>Runs are stored in this browser. Export CSV before clearing site data.</p>

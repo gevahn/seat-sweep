@@ -1,3 +1,4 @@
+import {estimate,lead,pilotHz,pulses} from './latency.js'
 import qr from './qrcode.mjs'
 import {tones,step,duration,rate,measure,levels} from './measure.js'
 import {parse} from './log.js'
@@ -29,12 +30,13 @@ if(demo||paired){
 }
 function setup(){
   const role=mode()
+  $('length').textContent=role==='both'?'10–60 Hz · 44 s':'10–60 Hz · 38 s'
   $('import').hidden=role!=='import'
   $('location').hidden=role==='play'
   document.querySelector(role==='play'?'#playerLevel':'#location .pair').append($('level').parentElement)
   $('go').textContent=demo?'Exit demo to measure':{both:'Start sweep',play:'Show QR & start countdown',listen:'Arm phone sensor',import:'Analyze recording'}[role]
   $('tip').textContent=demo?'Compare simulated runs below.':{
-    both:'Route audio to the receiver first. Start at low volume. Keep the phone still and the page visible.',
+    both:'Pair the receiver in Bluetooth settings. Start low. Three pulses measure delay automatically. Keep still and leave this page visible.',
     play:'Audio starts after 45 seconds even without a phone. Connect the receiver and start at low volume.',
     listen:'Arm before the countdown ends. Secure the phone and keep this page visible.',
     import:'Select the test level used on the player. Only analyzed readings are saved.'
@@ -79,16 +81,18 @@ function schedule(s,delay){
   const start=ctx.currentTime+delay/1000
   s.master=ctx.createGain()
   s.master.connect(ctx.destination)
-  tones.forEach((hz,i)=>{
-    const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+i*step/1000
+  function tone(hz,offset,length){
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+offset/1000,end=t+length/1000
     osc.frequency.value=hz
     gain.gain.setValueAtTime(0,t)
     gain.gain.linearRampToValueAtTime(10**(s.run.level/20),t+.09)
-    gain.gain.setValueAtTime(10**(s.run.level/20),t+2.08)
-    gain.gain.linearRampToValueAtTime(0,t+2.2)
+    gain.gain.setValueAtTime(10**(s.run.level/20),end-.09)
+    gain.gain.linearRampToValueAtTime(0,end)
     osc.connect(gain).connect(s.master)
-    osc.start(t);osc.stop(t+2.2)
-  })
+    osc.start(t);osc.stop(end)
+  }
+  if(s.pilot)for(const [offset,len] of pulses)tone(s.pilot,offset,len)
+  tones.forEach((hz,i)=>tone(hz,(s.pilot?lead:0)+i*step,2200))
 }
 function showQR(s){
   const url=new URL('./',location.href)
@@ -116,11 +120,20 @@ function tick(s){
     const delay=paired?at-Date.now():3500
     if(delay<2200)return finish('Too late for the baseline. Restart the player countdown.')
     s.start=now+delay
-    if(s.ctx)schedule(s,delay)
+    if(s.ctx){
+      s.pilot=pilotHz(s.run.fs)
+      schedule(s,delay)
+    }
+    render(s.run)
+  }
+  if(s.ctx&&s.ctx.state!=='running')return finish('Audio interrupted. Repeat the sweep.')
+  if(s.pilot&&s.run.delayMs===undefined&&now>=s.start){
+    if(now-s.start<4400)return status('Measuring seat delay · '+s.pilot+' Hz · Keep still')
+    s.run.delayMs=estimate(s.samples.map(([t,...v])=>[t-s.start,...v]),s.pilot)
+    s.start+=lead+(s.run.delayMs??0)
     render(s.run)
   }
   const t=now-s.start
-  if(s.ctx&&s.ctx.state!=='running')return finish('Audio interrupted. Repeat the sweep.')
   if(t<0)return status('Start in '+Math.ceil(-t/1000)+' s · '+(s.play?'Keep this page open':'Hold still'))
   $('pairCode').hidden=true
   $('progress').hidden=false

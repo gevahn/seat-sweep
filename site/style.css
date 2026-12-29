@@ -16,3 +16,5 @@ dialog{width:min(520px,94%);max-height:88dvh}dialog p{margin:8px 0;font-size:14p
 [hidden]{display:none!important}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.seat,.nav .tag{display:none}.intro{padding:22px 0 18px}.nav{height:60px;gap:8px}.nav img{width:30px}.nav strong{font-size:18px}.nav a,.nav button{font-size:13px;padding:7px}.panel{padding:17px}.numbers div{padding:0 8px}.numbers label,.numbers small{font-size:11px}.numbers strong{font-size:24px}.pair select,input,select{font-size:16px}.pair select{padding:8px 4px}.numbers{margin-top:14px}.top h2{font-size:19px}footer{align-items:start;flex-wrap:wrap}.intro p,#empty{font-size:14px}.grid{gap:12px}.compare{margin-top:12px}#remove{font-size:12px}.light{padding:8px 10px}body.running .intro{display:none}body.running .grid{padding-top:12px}body.running fieldset{display:none}body.running #tip{margin-top:7px}}
 @media(max-width:370px){.nav img{display:none}.wrap{width:95%}.panel{padding:13px}.pair label{font-size:12px}.pair select{font-size:14px}}
+
+#timing{white-space:normal;color:#10483f}
